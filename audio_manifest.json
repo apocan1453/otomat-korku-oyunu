@@ -1,0 +1,14 @@
+{
+  "aciklama": "Kendi kayitlarini audio/ klasorune koy ve asagidaki listelere dosya adini yaz. Ornek: \"parke\": [\"parke1.ogg\", \"parke2.ogg\"] veya \"parke\": {\"files\": [\"parke1.ogg\"], \"gain\": 0.8}. Bos kalan anahtarlar oyunun urettigi sesi kullanir. d_ ile baslayanlar dongudur.",
+  "sounds": {
+    "govde": [], "govdeUzun": [], "sac": [], "sacTik": [], "moloz": [],
+    "zincir": [], "mandal": [], "surtme": [], "patlama": [],
+    "ahsap": [], "camCatlak": [], "d_firtina": [],
+    "boru": [], "buhar": [], "su": [],
+    "hatKopma": [], "hatPatlama": [], "telefonZil": [], "mirilti": [],
+    "parke": [], "mozaik": [], "kum": [],
+    "gicirti": [], "kilit": [], "kapi": [], "dugme": [], "role": [], "kagit": [],
+    "nefes": [], "saatTik": [], "vapur": [], "araba": [],
+    "d_ruzgar": [], "d_govde": [], "d_sayac": [], "d_petek": [], "d_kapi": [], "d_mazgal": [], "d_hat": []
+  }
+}
