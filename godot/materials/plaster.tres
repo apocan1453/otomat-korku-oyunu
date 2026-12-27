@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/plaster.webp" id="1_87ivu"]
+[ext_resource type="Texture2D" path="res://textures/plaster_n.webp" id="2_24ip4"]
+
+[resource]
+albedo_texture = ExtResource("1_87ivu")
+roughness = 0.94
+normal_enabled = true
+normal_texture = ExtResource("2_24ip4")
+texture_filter = 5

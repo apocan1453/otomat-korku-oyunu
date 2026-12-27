@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/hasar3.png" id="1_0pkap"]
+[ext_resource type="Texture2D" path="res://textures/hasar3_n.webp" id="2_ahpr2"]
+
+[resource]
+transparency = 1
+depth_draw_mode = 2
+albedo_texture = ExtResource("1_0pkap")
+roughness = 0.97
+normal_enabled = true
+normal_texture = ExtResource("2_ahpr2")
+texture_filter = 5
+texture_repeat = false

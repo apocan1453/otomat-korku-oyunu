@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/tugla.webp" id="1_1g8i2"]
+[ext_resource type="Texture2D" path="res://textures/tugla_n.webp" id="2_gi8gm"]
+
+[resource]
+albedo_texture = ExtResource("1_1g8i2")
+roughness = 0.96
+normal_enabled = true
+normal_texture = ExtResource("2_gi8gm")
+texture_filter = 5

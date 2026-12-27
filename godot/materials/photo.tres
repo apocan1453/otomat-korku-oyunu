@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/photo.webp" id="1_ulpqm"]
+
+[resource]
+albedo_texture = ExtResource("1_ulpqm")
+roughness = 0.4
+texture_filter = 5
+texture_repeat = false

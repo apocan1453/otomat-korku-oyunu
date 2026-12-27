@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/oyun.gd" id="1_ba2j8"]
+[ext_resource type="PackedScene" path="res://scenes/bina.tscn" id="2_ju7jk"]
+[ext_resource type="Shader" path="res://shaders/gok.gdshader" id="3_6boux"]
+[ext_resource type="Script" path="res://scripts/toz.gd" id="4_qq33n"]
+[ext_resource type="Script" path="res://scripts/arayuz.gd" id="5_0grmb"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cd5sw"]
+shader = ExtResource("3_6boux")
+shader_parameter/yukari = null
+shader_parameter/asagi = null
+shader_parameter/siddet = null
+
+[sub_resource type="Sky" id="Sky_ajti7"]
+sky_material = SubResource("ShaderMaterial_cd5sw")
+radiance_size = 1
+
+[sub_resource type="Environment" id="Environment_dx7yv"]
+background_mode = 1
+background_color = Color(0.007843138, 0.007843138, 0.011764706, 1)
+sky = SubResource("Sky_ajti7")
+ambient_light_source = 3
+reflected_light_source = 1
+tonemap_mode = 3
+tonemap_exposure = 1.065
+tonemap_white = 16.0
+glow_enabled = true
+glow_intensity = 0.35
+glow_strength = 0.9
+glow_blend_mode = 0
+glow_hdr_threshold = 1.5
+glow_hdr_luminance_cap = 5.0
+fog_enabled = true
+fog_light_color = Color(0.011764706, 0.015686275, 0.019607844, 1)
+fog_density = 0.022
+fog_sky_affect = 0.0
+
+[node name="Oyun" type="Node3D" unique_id=1222459059]
+script = ExtResource("1_ba2j8")
+
+[node name="Bina" type="Node3D" parent="." unique_id=1478244013 instance=ExtResource("2_ju7jk")]
+
+[node name="Ortam" type="WorldEnvironment" parent="." unique_id=1578927416]
+environment = SubResource("Environment_dx7yv")
+
+[node name="Isiklar" type="Node3D" parent="." unique_id=1852247833]
+
+[node name="fill" type="OmniLight3D" parent="Isiklar" unique_id=1307794908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+light_color = Color(0.6666667, 0.7137255, 0.8, 1)
+light_energy = 0.0
+shadow_bias = 0.06
+omni_attenuation = 1.4
+
+[node name="flash" type="SpotLight3D" parent="Isiklar" unique_id=520690541]
+light_color = Color(1, 0.9254902, 0.8039216, 1)
+light_energy = 0.0
+shadow_enabled = true
+spot_range = 16.0
+spot_attenuation = 2.0
+spot_angle = 35.523384
+spot_angle_attenuation = 1.2
+
+[node name="street" type="SpotLight3D" parent="Isiklar" unique_id=914109335]
+transform = Transform3D(-0.2087786, 0.4256887, -0.8804548, 0, 0.9002946, 0.43528104, 0.9779629, 0.09087737, -0.18796226, -11.5, 4.6, -5.6)
+light_color = Color(0.62352943, 0.7058824, 0.8392157, 1)
+light_energy = 350.14087
+shadow_enabled = true
+spot_range = 22.0
+spot_attenuation = 2.0
+spot_angle = 14.896903
+spot_angle_attenuation = 1.7
+
+[node name="stair" type="SpotLight3D" parent="Isiklar" unique_id=1681795046]
+transform = Transform3D(0.9774142, -0.1285197, 0.16776246, 0, 0.79383075, 0.6081389, -0.2113328, -0.5944036, 0.7759014, 1.2, 6.2, 11)
+light_color = Color(0.7058824, 0.7490196, 0.8156863, 1)
+light_energy = 133.69016
+shadow_enabled = true
+spot_range = 20.0
+spot_attenuation = 2.0
+spot_angle = 20.62648
+spot_angle_attenuation = 1.5
+
+[node name="otomat" type="OmniLight3D" parent="Isiklar" unique_id=1075793577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, 1.4)
+light_color = Color(1, 0.69411767, 0.2901961, 1)
+light_energy = 0.0
+shadow_enabled = true
+shadow_bias = 0.06
+omni_range = 11.0
+omni_attenuation = 2.0
+
+[node name="base" type="OmniLight3D" parent="Isiklar" unique_id=333145693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 1.4)
+light_color = Color(1, 0.6509804, 0.24313726, 1)
+light_energy = 0.0
+shadow_enabled = true
+shadow_bias = 0.06
+omni_range = 8.0
+omni_attenuation = 2.0
+
+[node name="salon" type="OmniLight3D" parent="Isiklar" unique_id=1057058791]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 2.12, -4)
+light_color = Color(1, 0.7607843, 0.47843137, 1)
+light_energy = 0.0
+shadow_enabled = true
+shadow_bias = 0.06
+omni_range = 9.0
+omni_attenuation = 2.0
+
+[node name="room" type="OmniLight3D" parent="Isiklar" unique_id=1054500221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.2, -5.7)
+light_color = Color(1, 0.7607843, 0.47843137, 1)
+light_energy = 0.0
+shadow_enabled = true
+shadow_bias = 0.06
+omni_range = 8.0
+omni_attenuation = 2.0
+
+[node name="peep" type="SpotLight3D" parent="Isiklar" unique_id=1232156012]
+transform = Transform3D(1, 0, 0, 0, 0.99944276, 0.03338021, 0, -0.03338021, 0.99944276, 0, 1.52, 0.09)
+light_color = Color(1, 0.9529412, 0.84705883, 1)
+light_energy = 0.0
+spot_range = 9.0
+spot_attenuation = 1.6
+spot_angle = 42.971836
+spot_angle_attenuation = 0.9
+
+[node name="Kamera" type="Camera3D" parent="." unique_id=1735332616]
+transform = Transform3D(0.8138785, -0.034841195, 0.5799896, 0, 0.99820054, 0.059964005, -0.58103514, -0.04880341, 0.81241393, 1.15, 1.45, 4.3)
+current = true
+far = 40.0
+
+[node name="Toz" type="MultiMeshInstance3D" parent="." unique_id=827347334]
+script = ExtResource("4_qq33n")
+
+[node name="Arayuz" type="CanvasLayer" parent="." unique_id=1601447855]
+process_mode = 3
+script = ExtResource("5_0grmb")

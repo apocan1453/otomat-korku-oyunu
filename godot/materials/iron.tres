@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/metal_n.webp" id="1_qlc24"]
+[ext_resource type="Texture2D" path="res://textures/metal_r.webp" id="2_n2r5n"]
+
+[resource]
+albedo_color = Color(0.1254902, 0.13725491, 0.15294118, 1)
+metallic = 0.45
+roughness = 0.64
+roughness_texture = ExtResource("2_n2r5n")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.5
+normal_texture = ExtResource("1_qlc24")
+texture_filter = 5

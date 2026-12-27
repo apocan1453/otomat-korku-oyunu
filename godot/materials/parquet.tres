@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/parquet.webp" id="1_m67ss"]
+[ext_resource type="Texture2D" path="res://textures/parquet_n.webp" id="2_y1gwe"]
+[ext_resource type="Texture2D" path="res://textures/parquet_r.webp" id="3_x07qp"]
+
+[resource]
+albedo_texture = ExtResource("1_m67ss")
+roughness = 0.66
+roughness_texture = ExtResource("3_x07qp")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_y1gwe")
+texture_filter = 5

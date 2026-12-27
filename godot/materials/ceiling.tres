@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/ceiling.webp" id="1_ynsgc"]
+[ext_resource type="Texture2D" path="res://textures/ceiling_n.webp" id="2_bxss7"]
+
+[resource]
+albedo_texture = ExtResource("1_ynsgc")
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("2_bxss7")
+texture_filter = 5

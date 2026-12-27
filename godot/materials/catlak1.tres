@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/catlak1.png" id="1_5if8k"]
+[ext_resource type="Texture2D" path="res://textures/catlak1_n.webp" id="2_j4ewv"]
+
+[resource]
+transparency = 1
+depth_draw_mode = 2
+albedo_texture = ExtResource("1_5if8k")
+roughness = 0.97
+normal_enabled = true
+normal_texture = ExtResource("2_j4ewv")
+texture_filter = 5
+texture_repeat = false

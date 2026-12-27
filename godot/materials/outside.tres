@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/outside.webp" id="1_m8p3l"]
+
+[resource]
+shading_mode = 0
+disable_fog = true
+albedo_texture = ExtResource("1_m8p3l")
+texture_filter = 5
+texture_repeat = false

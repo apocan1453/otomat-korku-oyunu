@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/door.webp" id="1_2rg2m"]
+[ext_resource type="Texture2D" path="res://textures/door_n.webp" id="2_v4cpm"]
+[ext_resource type="Texture2D" path="res://textures/door_r.webp" id="3_iuhpc"]
+
+[resource]
+albedo_texture = ExtResource("1_2rg2m")
+roughness = 0.6
+roughness_texture = ExtResource("3_iuhpc")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_v4cpm")
+texture_filter = 5
+texture_repeat = false

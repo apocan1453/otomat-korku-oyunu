@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/cloth.webp" id="1_cpxyv"]
+[ext_resource type="Texture2D" path="res://textures/cloth_n.webp" id="2_bt5mt"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_cpxyv")
+emission_enabled = true
+emission = Color(0.019607844, 0.02745098, 0.039215688, 1)
+normal_enabled = true
+normal_texture = ExtResource("2_bt5mt")
+texture_filter = 5

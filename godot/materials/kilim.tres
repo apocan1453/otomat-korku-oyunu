@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/kilim.webp" id="1_qm7o5"]
+[ext_resource type="Texture2D" path="res://textures/kilim_n.webp" id="2_4uiaq"]
+
+[resource]
+albedo_texture = ExtResource("1_qm7o5")
+normal_enabled = true
+normal_texture = ExtResource("2_4uiaq")
+texture_filter = 5
+texture_repeat = false

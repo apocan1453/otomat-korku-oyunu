@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/wood.webp" id="1_svq0u"]
+[ext_resource type="Texture2D" path="res://textures/wood_n.webp" id="2_0obp0"]
+
+[resource]
+albedo_texture = ExtResource("1_svq0u")
+roughness = 0.62
+normal_enabled = true
+normal_texture = ExtResource("2_0obp0")
+texture_filter = 5

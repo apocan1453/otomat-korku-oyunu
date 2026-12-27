@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/oil.webp" id="1_5mf7q"]
+[ext_resource type="Texture2D" path="res://textures/oil_n.webp" id="2_e20lk"]
+[ext_resource type="Texture2D" path="res://textures/oil_r.webp" id="3_ft26v"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_5mf7q")
+roughness = 0.52
+roughness_texture = ExtResource("3_ft26v")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_e20lk")
+texture_filter = 5

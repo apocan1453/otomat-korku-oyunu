@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/metal.webp" id="1_t6v33"]
+[ext_resource type="Texture2D" path="res://textures/metal_n.webp" id="2_ge8tb"]
+[ext_resource type="Texture2D" path="res://textures/metal_r.webp" id="3_0dmr2"]
+
+[resource]
+albedo_texture = ExtResource("1_t6v33")
+metallic = 0.4
+roughness = 0.68
+roughness_texture = ExtResource("3_0dmr2")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_ge8tb")
+texture_filter = 5

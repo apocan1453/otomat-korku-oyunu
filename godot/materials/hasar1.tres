@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/hasar1.png" id="1_lsvcb"]
+[ext_resource type="Texture2D" path="res://textures/hasar1_n.webp" id="2_p1y8f"]
+
+[resource]
+transparency = 1
+depth_draw_mode = 2
+albedo_texture = ExtResource("1_lsvcb")
+roughness = 0.97
+normal_enabled = true
+normal_texture = ExtResource("2_p1y8f")
+texture_filter = 5
+texture_repeat = false

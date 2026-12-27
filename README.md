@@ -19,6 +19,21 @@ Canavar yok, hayalet yok. Korku mekandan, sesten ve sessizlikten geliyor.
 
 İnternet bağlantısı gerekmez.
 
+## Godot sürümü
+
+`godot/` klasörü oyunun Godot 4.8 projesidir. Godot'da "İçe Aktar" ile `godot/project.godot` dosyasını seç, F5 ile çalıştır. `v2.0` ve sonrasındaki Otomat.exe bu projeden üretilir: Proje → Dışa Aktar → Windows (Godot dışa aktarma şablonları gerekir).
+
+| Yer | İçerik |
+|---|---|
+| `scenes/bina.tscn` | Bina, eşyalar ve çarpışma kutuları (`Carpisma`). Editörde düzenlenir |
+| `scenes/oyun.tscn` | Ana sahne: bina, ışıklar, kamera, arayüz |
+| `scripts/cfg.gd` | Bütün sayısal ayarlar ve korku zamanlamaları |
+| `scripts/notlar.gd`, `scripts/gorevler.gd` | Not metinleri ve görev adımları |
+| `scripts/korku.gd`, `scripts/olaylar.gd` | Beş ana korku, ek olaylar, final inişi |
+| `sounds/` | Her olayın hazır sesi. Aynı adla değiştirilen dosya oyunda çalar |
+
+HTML sürümünün kaydı ilk açılışta kopyalanır, eski dosya yerinde kalır.
+
 ## Kontroller
 
 | Tuş | İşlev |
@@ -30,17 +45,17 @@ Canavar yok, hayalet yok. Korku mekandan, sesten ve sessizlikten geliyor.
 | Esc / O | Duraklat, ayarlar |
 | F3 / H | Debug paneli |
 
-## Tek exe üretmek
+## Tek exe üretmek (HTML sürümü)
 
 ```
 py -m pip install pyinstaller
 py -m PyInstaller --noconfirm --onefile --windowed --name Otomat --add-data "istanbul_apartmani_korku.html;." --distpath . baslat.py
 ```
 
-## Kendi ses kayıtların
+## Kendi ses kayıtların (HTML sürümü)
 
 Kayıtları `audio/` klasörüne koy, adlarını `audio_manifest.json` içine yaz. Boş bırakılan sesleri oyun kendisi üretir. Dosyalar `baslat.py`, exe veya bir yerel sunucuyla açıldığında okunur; HTML'ye çift tıklayınca okunmaz.
 
 ## Teknik
 
-Tek HTML dosyası: Three.js r160 (MIT, dosyanın içine gömülü), Web Audio API, prosedürel dokular ve fiziksel modellemeyle üretilen sesler. Dışarıdan model, doku veya ses dosyası kullanılmaz.
+HTML sürümü: tek HTML dosyası: Three.js r160 (MIT, dosyanın içine gömülü), Web Audio API, prosedürel dokular ve fiziksel modellemeyle üretilen sesler. Dışarıdan model, doku veya ses dosyası kullanılmaz.
