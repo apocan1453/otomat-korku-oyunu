@@ -17,7 +17,7 @@ Canavar yok, hayalet yok. Korku mekandan, sesten ve sessizlikten geliyor.
   py baslat.py
   ```
 
-Three.js CDN'den yüklendiği için internet bağlantısı gerekir.
+İnternet bağlantısı gerekmez.
 
 ## Kontroller
 
@@ -43,4 +43,4 @@ Kayıtları `audio/` klasörüne koy, adlarını `audio_manifest.json` içine ya
 
 ## Teknik
 
-Tek HTML dosyası: Three.js, Web Audio API, prosedürel dokular ve fiziksel modellemeyle üretilen sesler. Dışarıdan model, doku veya ses dosyası kullanılmaz.
+Tek HTML dosyası: Three.js r160 (MIT, dosyanın içine gömülü), Web Audio API, prosedürel dokular ve fiziksel modellemeyle üretilen sesler. Dışarıdan model, doku veya ses dosyası kullanılmaz.
