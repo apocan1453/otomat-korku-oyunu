@@ -1,0 +1,2 @@
+Kendi ses kayıtlarını (.ogg, .wav, .mp3) buraya koy ve adlarını audio_manifest.json içine yaz.
+Bu klasör boşken oyun bütün sesleri kendisi üretir.
