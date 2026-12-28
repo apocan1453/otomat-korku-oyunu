@@ -23,6 +23,14 @@
 
 `godot/` klasörü oyunun Godot 4.8 projesidir. Godot'da "İçe Aktar" ile `godot/project.godot` dosyasını seç, F5 ile çalıştır. `v2.0` ve sonrasındaki Otomat.exe bu projeden üretilir: Proje → Dışa Aktar → Windows (Godot dışa aktarma şablonları gerekir).
 
+Dışa aktarılan 172 MB'lık exe'yi kayıpsız 49 MB'a indirmek için:
+
+```
+powershell -ExecutionPolicy Bypass -File godot\tools\paket\paketle.ps1 godot\build\Otomat.exe Otomat.exe
+```
+
+Küçük exe ilk açılışta oyunu `%LOCALAPPDATA%\Otomat` altına açar, sonraki açılışlarda oradan başlatır.
+
 | Yer | İçerik |
 |---|---|
 | `scenes/bina.tscn` | Bina, eşyalar ve çarpışma kutuları (`Carpisma`). Editörde düzenlenir |
