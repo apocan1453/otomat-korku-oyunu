@@ -19,6 +19,15 @@
 
 İnternet bağlantısı gerekmez.
 
+## Diğer oyun: Son Vardiya
+
+Terk edilmiş ama şebekeye hâlâ bağlı bir elektrik santralinde geçen ayrı bir korku oyunu. Üç hattı dengeye getir, tahliye kilidini devreye al, sayaç sıfırlanmadan çık. Yaratık yok; korku ark patlamalarından, kendi kendine düşen şalterlerden ve hoparlörden gelir.
+
+- **İndir (Windows):** [Son Vardiya v1.0 sayfasını aç](https://github.com/apocan1453/otomat-korku-oyunu/releases/tag/son-vardiya-v1.0), "Assets" altından `SonVardiya.exe` dosyasını indir ve çift tıkla.
+- **Kaynak kodu ve ayrıntılar:** [`son-vardiya` dalındaki `santral` klasörü](https://github.com/apocan1453/otomat-korku-oyunu/tree/son-vardiya/santral)
+
+> Bu oyun da ani yüksek sesler ve kısa ışık çakmaları içerir.
+
 ## Godot sürümü
 
 `godot/` klasörü oyunun Godot 4.8 projesidir. Godot'da "İçe Aktar" ile `godot/project.godot` dosyasını seç, F5 ile çalıştır. `v2.0` ve sonrasındaki Otomat.exe bu projeden üretilir: Proje → Dışa Aktar → Windows (Godot dışa aktarma şablonları gerekir).
