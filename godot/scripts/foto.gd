@@ -19,7 +19,7 @@ func _cek(liste: Array) -> Array:
 	O.ui.dondur(get_viewport().get_texture().get_image())
 	var L: Dictionary = O.isik.l; var ad := ["flash", "fill", "otomat", "base", "salon", "room", "peep"]; var sak := {}; var film: Array = O.dunya.ns("negs", 3).map(func(m): return m.visible); var out := []
 	for a in ad: sak[a] = [L[a].visible, L[a].light_energy, L[a].transform]
-	O.oyun.isik_kilit = true
+	O.oyun.isik_kilit = true; O.siluet.kapat(); O.canavar.kapat() # fotoğraflar boş çıkmalı
 	for q in liste:
 		for a in ad:
 			if not (a == "room" and q[1].y > 3 and q[1].x < -1.8): L[a].visible = false

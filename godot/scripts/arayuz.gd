@@ -124,7 +124,8 @@ func _process(dt: float) -> void:
 	if _hud_t > 0.0: return
 	_hud_t = 0.12
 	var ol: Olaylar = O.olay
-	var k: float = (0.62 + O.tension * 0.2 + ((ol.level * 0.6 + ol.press * 0.35) if ol else 0.0)) * Ayar.d.claustro * 2.0 + (0.0 if O.state == "menu" else O.dread * 0.6); (_ekran.material as ShaderMaterial).set_shader_parameter("karartma", clampf(k, 0, 1))
+	var k: float = (0.62 + O.tension * 0.2 + ((ol.level * 0.6 + ol.press * 0.35) if ol else 0.0)) * Ayar.d.claustro * 2.0 + (0.0 if O.state == "menu" else O.dread * 0.6 + O.hava.kararma() * minf(1.0, Ayar.d.claustro * 2.0)); if O.hava: (_ekran.material as ShaderMaterial).set_shader_parameter("gren", lerpf(0.07, 0.12, O.hava.gerilim))
+	(_ekran.material as ShaderMaterial).set_shader_parameter("karartma", clampf(k, 0, 1))
 	if O.state == "play": _hedef.text = O.adim().goal.call(); _pil.size = Vector2(90.0 * O.S.battery, 3); _pil_kap.modulate.a = 1.0 if O.flash_on or O.S.battery < 0.3 else 0.25
 	if debug_acik: _debug_yaz()
 
@@ -174,15 +175,24 @@ func _bosluk(h: float) -> Control: var c := Control.new(); c.custom_minimum_size
 
 func _not(id: String, geri = null) -> Control:
 	var q := _kagit(490); var v: VBoxContainer = q[1]; var n: Dictionary = Notlar.LISTE[id]; var kalin := FontVariation.new(); kalin.base_font = _serif; kalin.variation_embolden = 0.7
-	v.add_child(_govde(n.t, 20, Color("211a11"), kalin)); v.add_child(_govde(n.k, 13, Color("6b5836"), _serif)); v.add_child(_bosluk(10)); v.add_child(_govde(Notlar.metin(id), 17, Color("211a11"), _serif)); v.add_child(_bosluk(12))
-	var ks := Notlar.kisa(id)
-	if ks != "": var l := _govde("Kısaca: " + ks, 15, Color("211a11"), null); var s := _kutu(Color("e6dcbf"), Color("8e1d16"), 14, 0, 0); s.border_width_left = 3; l.add_theme_stylebox_override("normal", s); v.add_child(l); v.add_child(_bosluk(12))
+	v.add_child(_govde(n.t, 20, Color("211a11"), kalin)); v.add_child(_govde(n.k, 13, Color("6b5836"), _serif)); v.add_child(_bosluk(10)); _not_govde = _govde(Notlar.metin(id), 17, Color("211a11"), _serif); v.add_child(_not_govde); v.add_child(_bosluk(12))
 	v.add_child(_kagit_dugme("Deftere dön" if geri != null else "Bırak (E)", geri if geri != null else func(): close_modal())); return q[0]
 func read_note(id: String, sonra := Callable()) -> void:
 	Ses.paper(); var yeni: bool = not O.has(id)
 	if yeni: O.S.notes.append(id)
 	open_modal(_not(id), {"after": sonra})
 	if yeni: O.dunya.apply_world(); O.progress()
+## Pusu için: notun gövdesi bir an değişir, sonra aynen geri gelir.
+var _not_govde: Label
+func not_acik() -> bool: return O.modal != null and is_instance_valid(_not_govde) and _not_govde.is_inside_tree()
+func not_degis(yazi: String, sn: float) -> void:
+	var l := _not_govde; var eski := l.text; l.custom_minimum_size.y = l.size.y; l.text = yazi; l.add_theme_font_size_override("font_size", 40); l.add_theme_color_override("font_color", Color("8e1d16"))
+	await get_tree().create_timer(sn, false).timeout
+	if is_instance_valid(l): l.text = eski; l.add_theme_font_size_override("font_size", 17); l.add_theme_color_override("font_color", Color("211a11"))
+func sars() -> void: ## açık pencere darbe almış gibi titrer
+	var w := create_tween(); var g: float = 16.0 * Ayar.d.shake
+	for i in 6: w.tween_property(_modal, "position", Vector2(randf_range(-g, g), randf_range(-g, g)) * (1.0 - i / 6.0), 0.035)
+	w.tween_property(_modal, "position", Vector2.ZERO, 0.04)
 func foto(resim: Texture2D, baslik: String, metin: String, sonra := Callable()) -> void:
 	Ses.paper(); var q := _kagit(490); var v: VBoxContainer = q[1]; var r := TextureRect.new(); r.texture = resim; r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.custom_minimum_size = Vector2(400, 300); r.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; var m := ShaderMaterial.new(); m.shader = load("res://shaders/foto_ekran.gdshader"); r.material = m
 	v.add_child(_govde(baslik, 20, Color("211a11"), _serif)); v.add_child(r); v.add_child(_bosluk(8)); v.add_child(_govde(metin, 17, Color("211a11"), _serif)); v.add_child(_bosluk(8)); v.add_child(_kagit_dugme("Bırak (E)", func(): close_modal())); open_modal(q[0], {"after": sonra})
@@ -237,7 +247,7 @@ func _menu_kur() -> void:
 	_menu = _perdeli(Color(0.02, 0.016, 0.012, 0.94)); var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_theme_constant_override("separation", 14); _menu.add_child(v); _yer2(v, 0.08, 0, 0.08, 1, 0, 0, 480, 0)
 	v.add_child(_yazi("Otomat", 96, AMBER)); v.add_child(_govde("17 Aralık 1978. Gece yarısı. Bir evrak memurusun. İşin basit: boş bir apartmandaki Daire 4'e bir teslim tutanağı bırakıp çıkacaksın. Ama bu binada zaman geriye akıyor ve kapı arkandan kilitleniyor.", 16, KEMIK, null))
 	var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 18); v.add_child(g)
-	for q in [["W A S D", "Yürü"], ["Fare", "Bak"], ["E", "Etkileşim: kapı, otomat, vana, not, ahize"], ["F / R", "El feneri / pil değiştir"], ["Tab / J", "Görev ve ipucu defteri"], ["Esc / O", "Duraklat, ayarlar"], ["F3 / H", "Debug paneli"]]: g.add_child(_yazi(q[0], 14, AMBER, _mono)); g.add_child(_yazi(q[1], 14))
+	for q in [["W A S D", "Yürü"], ["Shift", "Koş"], ["Fare", "Bak"], ["E", "Etkileşim: kapı, otomat, vana, not, ahize"], ["F / R", "El feneri / pil değiştir"], ["Tab / J", "Görev ve ipucu defteri"], ["Esc / O", "Duraklat, ayarlar"], ["F3 / H", "Debug paneli"]]: g.add_child(_yazi(q[0], 14, AMBER, _mono)); g.add_child(_yazi(q[1], 14))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); _m_devam = _dugme("Devam et", func(): O.oyun.basla(O.kayit_oku()), true); _m_yeni = _dugme("Yeni oyun", _yeni_oyun, true); h.add_child(_m_devam); h.add_child(_m_yeni); h.add_child(_dugme("Ayarlar", open_settings)); h.add_child(_dugme("Çık", func(): get_tree().quit()))
 	_m_bilgi = _yazi("", 13, SOLUK); v.add_child(_m_bilgi); v.add_child(_govde("Ani yüksek sesler ve kısa ışık çakmaları içerir. Kulaklıkla oyna, sesi önce kısık ayarla.", 13, SOLUK, null)); menu_yenile()
 func menu_yenile() -> void:
@@ -281,7 +291,7 @@ func _sekme_listesi() -> Array:
 			{"k": "sharpness", "t": "Doku Keskinliği", "o": ot}, {"k": "fpsLimit", "t": "VSync / FPS Sınırı", "o": [[0, "VSync (ekran hızı)"], [30, "30 FPS"], [60, "60 FPS"], [120, "120 FPS"]]}, {"k": "fullscreen", "t": "Tam Ekran"}]],
 		["Kamera ve kontroller", [{"k": "sensitivity", "t": "Fare Hassasiyeti", "f": func(x): return "%.2fx" % x, "s": 0.05}, {"k": "invertY", "t": "Y Ekseni Ters"}, {"k": "fov", "t": "Temel FOV", "f": func(x): return "%d°" % x, "s": 1.0}, {"k": "scareZoom", "t": "Jumpscare Zoom", "d": "Telefon patlamasındaki ani daralma."},
 			{"k": "shake", "t": "Kamera Sarsıntısı", "f": yz, "s": 0.05}, {"k": "torchSway", "t": "El Feneri Sallantısı", "f": yz, "s": 0.05}]],
-		["Erişilebilirlik", [{"k": "flashReduce", "t": "Flaş Azaltma", "f": yz, "s": 0.05, "d": "Lamba çakmalarının ve kapı flaşının şiddetini düşürür."}, {"k": "captions", "t": "Altyazı / Ses Göstergesi", "d": "Önemli sesleri yönüyle birlikte yazar."}, {"k": "claustro", "t": "Klostrofobi Modu", "f": yz, "s": 0.05, "d": "Ekran kenarlarındaki karartma. Daralma hissi rahatsız ediyorsa düşür."}]],
+		["Erişilebilirlik", [{"k": "flashReduce", "t": "Flaş Azaltma", "f": yz, "s": 0.05, "d": "Lamba çakmalarının ve kapı flaşının şiddetini düşürür."}, {"k": "canavar", "t": "Takip Eden Yaratık", "d": "Kapatırsan kısa takip bölümleri hiç gelmez."}, {"k": "captions", "t": "Altyazı / Ses Göstergesi", "d": "Önemli sesleri yönüyle birlikte yazar."}, {"k": "claustro", "t": "Klostrofobi Modu", "f": yz, "s": 0.05, "d": "Ekran kenarlarındaki karartma. Daralma hissi rahatsız ediyorsa düşür."}]],
 		["Kayıt", [{"b": "Varsayılanlara dön", "t": "Varsayılanlara Dön", "d": "Yalnızca ayarları sıfırlar, ilerlemen kalır.", "act": func(_b, n): Ayar.sifirla(); n.text = "Ayarlar varsayılana döndü."},
 			{"b": "İlerlemeyi sil", "t": "Bulmaca / Save Sıfırla", "d": "Görevleri, notları ve bulmacaları siler, ayarların kalır.", "act": func(b, _n):
 				if not b.has_meta("emin"): b.set_meta("emin", true); b.text = "Eminim, ilerlemeyi sil"; return
@@ -339,6 +349,11 @@ func _debug_kur() -> void:
 	ek.call("0  Stres testi (hepsi)", func(): O.korku.hepsi(), v)
 	for id in Cfg.OLAY: ek.call("+  " + Cfg.OLAY[id].label, func():
 		if not O.olay.tetikle(id, true): O.say("Bu olay şu an, bulunduğun yerde başlatılamıyor.", 2.5), v)
+	for id in Pusu.AD: ek.call("!  " + Pusu.AD[id], func(): O.pusu.vur(id), v)
+	for id in Siluet.AD: ek.call("#  " + Siluet.AD[id], func():
+		if not O.siluet.goster(id, true): O.say("Silüet bulunduğun yerden gösterilemiyor.", 2.5), v)
+	ek.call("*  Takip eden yaratık", func():
+		if not Canavar.KAPILAR.keys().any(func(k): return O.canavar.baslat(k)): O.say("Yaratık yalnızca yakınındaki, kilitli olmayan ve bakmadığın bir kapının ardından çıkar.", 3), v)
 	ek.call("Tetikleyicileri ve sayaçları sıfırla", func(): O.korku.sifirla(); O.S.sc = {}; O.S.hz = {}; O.olay.by = {}; O.olay.son = -99.0, v)
 	var h := HFlowContainer.new(); v.add_child(h)
 	for a in 5: ek.call("Aşama %d" % (a + 1), func(): O.jump_stage(a + 1), h)

@@ -2,7 +2,7 @@
 
 1978 kışında, boşaltılmış bir İstanbul apartmanında geçen birinci şahıs psikolojik korku oyunu. Daire 4'e bir teslim tutanağı bırakacaksın. Ama binada saatler, sayaçlar ve kilitler ters işliyor.
 
-Canavar yok, hayalet yok. Korku mekandan, sesten ve sessizlikten geliyor.
+Ölüm yok. Korku mekandan, sesten, sessizlikten ve göz ucunda gördüğünü sandığın şeylerden geliyor. Bazı kapıların ardından çıkan bir şey kısa süre peşine takılır; istersen ayarlardan kapatabilirsin.
 
 > Ani yüksek sesler ve kısa ışık çakmaları içerir. Ayarlardan "Flaş Azaltma" açılabilir.
 
@@ -39,6 +39,7 @@ HTML sürümünün kaydı ilk açılışta kopyalanır, eski dosya yerinde kalı
 | Tuş | İşlev |
 |---|---|
 | W A S D, fare | Yürü, bak |
+| Shift | Koş (Godot sürümü) |
 | E | Etkileşim |
 | F / R | El feneri / pil değiştir |
 | Tab / J | Görev ve ipucu defteri |
@@ -49,7 +50,7 @@ HTML sürümünün kaydı ilk açılışta kopyalanır, eski dosya yerinde kalı
 
 ```
 py -m pip install pyinstaller
-py -m PyInstaller --noconfirm --onefile --windowed --name Otomat --add-data "istanbul_apartmani_korku.html;." --distpath . baslat.py
+py -m PyInstaller --noconfirm --onefile --windowed --name Otomat-html --add-data "istanbul_apartmani_korku.html;." --distpath . baslat.py
 ```
 
 ## Kendi ses kayıtların (HTML sürümü)

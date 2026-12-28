@@ -9,7 +9,7 @@ var silence_dur := 0.0
 var liste: Array = []
 
 class Tetik:
-	var k: Korku; var id: String; var cfg: Dictionary; var pending := false; var last := -999.0; var t := 0.0; var building := false; var data := {}
+	var k: Korku; var id: String; var cfg: Dictionary; var pending := false; var last := -999.0; var t := 0.0; var building := false; var data := {}; var oyna := randf_range(Cfg.OYNAMA[0], Cfg.OYNAMA[1])
 	func _init(k_: Korku, id_: String) -> void: k = k_; id = id_; cfg = Cfg.KORKU[id]
 	func rule() -> Dictionary: return cfg["s%d" % O.S.stage]
 	func gain() -> float: return rule().get("gain", 1.0) * cfg.gain
@@ -18,7 +18,7 @@ class Tetik:
 	func _fire(_test: bool, _g: float, _v: String) -> void: pass
 	func _cancel() -> void: pass
 	func ready() -> bool: var r := rule(); return r.on and not (r.get("once", false) and O.S.sc.has("%s@%d" % [id, O.S.stage]))
-	func available() -> bool: return ready() and (scripted() or (O.S.stageTime > rule().delay and O.time - last > rule().cooldown))
+	func available() -> bool: return ready() and (scripted() or (O.S.stageTime > rule().delay * oyna and O.time - last > rule().cooldown * oyna))
 	func begin() -> void:
 		if not building: building = true; t = 0.0; data = {}; k.builder = self
 	func cancel() -> void:
@@ -31,7 +31,7 @@ class Tetik:
 		_update(dt)
 	func fire(test: bool) -> void: ## test: konumsuz çalar, bekleme sürelerini ve aşama sınırını atlar
 		if pending: return
-		_cancel(); building = false; data = {}; last = O.time; var r := rule()
+		_cancel(); building = false; data = {}; last = O.time; oyna = randf_range(Cfg.OYNAMA[0], Cfg.OYNAMA[1]); var r := rule()
 		if not test: var a := "%s@%d" % [id, O.S.stage]; O.S.sc[a] = O.S.sc.get(a, 0) + 1
 		k.last_fire = O.time; k.builder = null; Ses.unhush()
 		if not test and r.get("silent", false): O.tension = 0.0; k.after(0.02, 1.5, true); return # kurulum var, patlama yok
@@ -39,6 +39,7 @@ class Tetik:
 		O.later(Cfg.ON_KISMA.time, func():
 			pending = false
 			k.fired(self)
+			if not test: O.pusu.artci()
 			_fire(test, g, v))
 
 func can_build(s: Tetik) -> bool:
@@ -74,8 +75,8 @@ static func hale(p: Vector3, yon: Vector3, boy := 1.0) -> void:
 class Komurluk extends Tetik:
 	func _update(_dt: float) -> void:
 		var p: Vector3 = O.oyuncu.pos; var alt: bool = O.S.stage == 2 and p.y < -1.95 and p.z > 2; var uzak: bool = O.S.stage >= 3 and p.y > 3 and p.y < 4.6 and p.z > 2.6
-		if (alt or uzak) and not building: begin(); Ses.creak(O.YER.hatch if alt else null, 0.4, 0.5)
-		if building and t > 0.5: fire(false)
+		if (alt or uzak) and not building: begin(); data.bekle = randf_range(0.3, 2.2); Ses.creak(O.YER.hatch if alt else null, 0.4, 0.5)
+		if building and t > data.get("bekle", 0.5): fire(false)
 	func _fire(test: bool, g: float, v: String) -> void:
 		var uzak: bool = not test and O.oyuncu.pos.y > 1; var p = null if test else Vector3(0, O.oyuncu.pos.y - 3, 1.4) if uzak else O.YER.hatch
 		Ses.boom(p, g); O.oyuncu.shake(cfg.shake * (0.6 if uzak else 1.0), cfg.shakeTime); O.flicker = 0.12
@@ -93,12 +94,12 @@ class Gozetleme extends Tetik:
 		var m = O.dunya.kapi.main; var ok: bool = O.zone == q.z and (O.S.stage != 1 or (m.v == 0.0 and m.t == 0.0)); var g: Dictionary = O.oyuncu.gaze(q.p)
 		if not ok or g.d > cfg.radius: cancel(); return
 		if not building:
-			begin(); Ses.scrape(q.p)
+			begin(); data.sure = cfg.gazeTime * randf_range(0.6, 4.0); Ses.scrape(q.p)
 			if sc: O.say("Kapının öbür tarafında bir şey var. Deliğe bakmaya devam et.", 3.5)
 		data.b = data.get("b", 0.7) - dt
 		if data.b <= 0.0: data.b = 2.4; Ses.breath(q.p)
 		data.gaze = data.get("gaze", 0.0) + dt if g.dot > cfg.gazeDot else 0.0
-		if t > 0.8 and data.gaze >= cfg.gazeTime: fire(false)
+		if t > 0.8 and data.gaze >= data.get("sure", cfg.gazeTime): fire(false)
 	func _fire(test: bool, g: float, v: String) -> void:
 		var q := Korku.delik(); Ses.chain_flash(null if test else q.p, g); O.chain_swing = 1.0; var sn: float = cfg.flashMs / 1000.0
 		if v == "fener": O.flash_cut = 2.2
@@ -145,11 +146,11 @@ class Petek extends Tetik:
 		var p = Korku.yakin_petek()
 		if p == null or O.still == 0.0 or O.hold.phone > O.time or O.hold.knock > O.time: cancel(); return
 		if not building:
-			if O.still > cfg.stillTime: begin(); data.next = 0.0
+			if O.still > cfg.stillTime: begin(); data.next = 0.0; data.esik = randf_range(0.5, 1.0)
 			return
 		var q := clampf(t / (cfg.buildTime * rule().get("build", 1.0)), 0, 1); data.next -= dt
 		if data.next <= 0.0: data.next = lerpf(0.72, 0.065, pow(q, 0.7)); Ses.tick(p, q)
-		if q >= 1.0: fire(false)
+		if q >= data.esik: fire(false)
 	func _fire(test: bool, g: float, v: String) -> void:
 		var p = Korku.yakin_petek()
 		if p == null: p = O.YER.radiator
@@ -162,8 +163,8 @@ class Telefon extends Tetik:
 	func _update(_dt: float) -> void:
 		var g: Dictionary = O.oyuncu.gaze(O.YER.phone)
 		if O.zone != "salon" or O.S.stage == 4 or g.d > cfg.radius or not O.home_power() or O.ringing() or O.hold.phone > O.time: cancel(); return
-		if not building: begin(); data.c = Ses.crackle(O.YER.phone, cfg.lingerTime)
-		if t >= cfg.lingerTime: fire(false)
+		if not building: begin(); data.sure = randf_range(1.8, cfg.lingerTime); data.c = Ses.crackle(O.YER.phone, cfg.lingerTime)
+		if t >= data.sure: fire(false)
 	func _cancel() -> void:
 		if data.get("c") != null: Ses.kes(data.c, 0.05)
 	func _fire(test: bool, g: float, v: String) -> void:

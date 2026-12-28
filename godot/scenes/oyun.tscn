@@ -34,6 +34,8 @@ glow_hdr_luminance_cap = 5.0
 fog_enabled = true
 fog_light_color = Color(0.011764706, 0.015686275, 0.019607844, 1)
 fog_density = 0.022
+adjustment_enabled = true
+adjustment_saturation = 0.86
 fog_sky_affect = 0.0
 
 [node name="Oyun" type="Node3D" unique_id=1222459059]

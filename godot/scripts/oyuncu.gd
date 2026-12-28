@@ -7,6 +7,8 @@ var pos := Vector3(0, 0, -0.75)
 var vel := Vector3.ZERO
 var walked := 0.0
 var bob := 0.0
+var kosuyor := false
+var adim := Cfg.ADIM ## o anki adım boyu
 var eye_y := Cfg.GOZ
 var head := Vector3.ZERO
 var fwd := Vector3.FORWARD
@@ -26,6 +28,7 @@ var daralma := 0.0
 
 func place(p: Vector3, y: float) -> void:
 	pos = p; vel = Vector3.ZERO; eye_y = p.y + Cfg.GOZ; yaw = y; pitch = 0.0; O.zone = zone_of(pos)
+	if O.canavar: O.canavar.iz_sil()
 
 func look(d: Vector2) -> void:
 	var s: float = Cfg.FARE * Ayar.d.sensitivity
@@ -55,7 +58,9 @@ func hareket(dt: float) -> void:
 	var n := maxf(g.length(), 1.0); var s := sin(yaw); var c := cos(yaw)
 	var merd := (0.5 if O.f("clockStopped") else 0.8) if pos.z > 2.6 and pos.z < 5.4 else 1.0 # final inişi ağır
 	var a := O.k(Cfg.IVME, dt)
-	vel.x += ((-s * g.y + c * g.x) / n * Cfg.HIZ * merd - vel.x) * a; vel.z += ((-c * g.y - s * g.x) / n * Cfg.HIZ * merd - vel.z) * a
+	kosuyor = Input.is_action_pressed("kos") and g.y > 0.0 and not O.f("clockStopped") # yalnızca ileri; final inişi hep ağır
+	var hiz := Cfg.HIZ * merd * (Cfg.KOSMA if kosuyor else 1.0)
+	vel.x += ((-s * g.y + c * g.x) / n * hiz - vel.x) * a; vel.z += ((-c * g.y - s * g.x) / n * hiz - vel.z) * a
 	var eski := pos; var nx := pos.x + vel.x * dt; var nz := pos.z + vel.z * dt
 	if not O.dunya.hits(nx, pos.y, pos.z): pos.x = nx
 	else: vel.x = 0.0
@@ -65,11 +70,11 @@ func hareket(dt: float) -> void:
 	var yol := Vector2(pos.x - eski.x, pos.z - eski.z).length()
 	O.still = O.still + dt if yol < 0.002 and g == Vector2.ZERO else 0.0
 	walked += yol
-	if walked > Cfg.ADIM: walked = 0.0; Ses.step("tas" if O.echoing() or O.zone in ["mutfak", "balkon"] else "parke")
-	bob = lerpf(bob, clampf(yol / maxf(dt, 0.0001) / Cfg.HIZ, 0.0, 1.0), O.k(8, dt))
+	if walked > adim: walked = 0.0; adim = Cfg.KOSU_ADIM if kosuyor else Cfg.ADIM; Ses.step("tas" if O.echoing() or O.zone in ["mutfak", "balkon"] else "parke", 1.45 if kosuyor else 1.0)
+	bob = lerpf(bob, clampf(yol / maxf(dt, 0.0001) / Cfg.HIZ, 0.0, 1.35), O.k(8, dt))
 
 func kafa(dt: float) -> void:
-	eye_y += (pos.y + Cfg.GOZ - eye_y) * O.k(14, dt); var ph := walked / Cfg.ADIM * PI
+	eye_y += (pos.y + Cfg.GOZ - eye_y) * O.k(14, dt); var ph := walked / adim * PI
 	head = Vector3(pos.x, eye_y + sin(ph) * Cfg.SALLANMA * bob + sin(O.time * 1.3) * 0.004, pos.z)
 	kamera.position = head + _sars; kamera.rotation = Vector3(pitch, yaw, 0); fwd = -kamera.basis.z
 

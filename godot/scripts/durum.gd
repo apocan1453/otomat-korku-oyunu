@@ -31,7 +31,7 @@ const KONTROL := {
 	4: {"p": Vector3(-0.2, 3.4, 1.7), "yaw": 1.4}, 5: {"p": Vector3(0, 0, -3.6), "yaw": PI}}
 
 # Düğümler: oyun.gd kurar
-var oyun; var dunya; var oyuncu; var isik; var etki; var korku; var olay; var ui; var toz; var foto
+var oyun; var dunya; var oyuncu; var isik; var etki; var korku; var olay; var ui; var toz; var foto; var pusu; var hava; var siluet; var canavar
 
 var S := yeni(1)
 var P := {}

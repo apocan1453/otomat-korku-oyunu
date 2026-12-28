@@ -10,7 +10,7 @@ const GRUP_SES := {"amb": 0.55, "sfx": 0.75, "scare": 1.0}
 
 class Birim:
 	var ses; var yanki; var pos = null; var kazanc := 1.0; var ref := 1.8; var rolloff := 1.0
-	var oncelik := 1; var t0 := 0.0; var kisma := -1.0; var kisma_sure := 0.0; var grup := "sfx"; var dongu := false; var oluyor := false; var sizma := 1.0; var wet := 0.5
+	var oncelik := 1; var t0 := 0.0; var kisma := -1.0; var kisma_sure := 0.0; var grup := "sfx"; var dongu := false; var oluyor := false; var sizma := 1.0; var wet := 0.5; var hedef = null
 
 class Egri: ## zaman çizelgeli kazanç
 	var n := [[0.0, 1.0]]
@@ -62,7 +62,7 @@ func _ready() -> void:
 func _yollar() -> void:
 	var ekle := func(ad: String, hedef: String) -> int:
 		var i := AudioServer.bus_count; AudioServer.add_bus(i); AudioServer.set_bus_name(i, ad); AudioServer.set_bus_send(i, hedef); return i
-	var c := AudioEffectCompressor.new(); c.threshold = -12; c.ratio = 12; c.attack_us = 3000; c.release_ms = 150; AudioServer.add_bus_effect(0, c)
+	var c := AudioEffectCompressor.new(); c.threshold = -12; c.ratio = 12; c.attack_us = 3000; c.release_ms = 150; c.gain = 6.0; AudioServer.add_bus_effect(0, c)
 	var l := AudioEffectHardLimiter.new(); l.ceiling_db = -0.9; AudioServer.add_bus_effect(0, l)
 	ekle.call("Kisma", "Master")
 	for g in ["Ortam", "Oyun", "Korku", "Yanki"]:
@@ -150,6 +150,7 @@ func _process(dt: float) -> void:
 		var b := birimler[i]
 		if b.kisma >= 0.0: b.kisma -= dt
 		if (b.oluyor and b.kisma <= 0.0) or (not b.ses.playing and t - b.t0 > 0.1): _birak(b); birimler.remove_at(i); continue
+		if b.hedef != null: tasi(b, b.pos.move_toward(b.hedef, dt * 2.6))
 		_seviye(b)
 	var sp := 1.25 if Ayar.d.soundMode == "hoparlor" else 1.0
 	ortam_sev = move_toward(ortam_sev, _ortam_hedef, dt * _ortam_hiz)
@@ -173,7 +174,7 @@ func ambience(sev: float, sn: float) -> void: _ortam_hedef = sev; _ortam_hiz = a
 func start_ambience() -> void:
 	if basladi: return
 	basladi = true
-	for q in [["d_govde", null, 0.5], ["d_ruzgar", null, 0.5], ["d_sayac", Vector3(1.5, 1.9, 1), 0.4], ["d_petek", Vector3(-5.65, 0.5, -4.1), 0.5], ["d_kapi", Vector3(0, 0.15, 0.15), 0.45], ["d_mazgal", Vector3(0, -2.7, 0.1), 0.9]]:
+	for q in [["d_govde", null, 0.5], ["d_ruzgar", null, 0.5], ["d_sayac", Vector3(1.5, 1.9, 1), 0.4], ["d_petek", Vector3(-5.65, 0.5, -4.1), 0.5], ["d_kapi", Vector3(0, 0.15, 0.15), 0.45], ["d_mazgal", Vector3(0, -2.7, 0.1), 0.9], ["d_gerilim", null, 1.0]]:
 		var b: Birim = cal(q[0], {"bus": "amb", "prio": 9, "loop": true, "pos": q[1], "wet": 0.12, "ref": 1.5, "rolloff": 1.3, "jit": 0.02}); b.sizma = 0.0; donguler[q[0]] = {"b": b, "sev": q[2], "hedef": 0.0}
 	sonraki = {"pipe": 6.0, "water": 16.0, "far": 26.0, "creak": 14.0, "settle": 20.0}
 
@@ -184,11 +185,11 @@ func update_ambience(dt: float, w: Dictionary) -> void:
 		yavas = 0.25; var sp := 0.7 if Ayar.d.soundMode == "hoparlor" else 1.0; var dis: bool = w.zone == "balkon"
 		_oda_hedef = 0.0 if w.stair else 1.0; _yanki_hedef = (0.55 if w.stair else 0.03 if dis else 0.2) * sp
 		var sev := {"d_govde": 0.34 + w.tension * 0.4 + (0.15 if w.stair else 0.0), "d_ruzgar": (0.95 if dis else 0.5 if w.zone in ["tank", "daire6"] else 0.24) + w.tension * 0.14, "d_sayac": 0.5 if w.power else 0.22,
-			"d_petek": 0.5 + w.tension * 0.2 if w.pipes else 0.0, "d_kapi": 0.32 + w.tension * 0.25, "d_mazgal": 0.8 + w.tension * 0.3}
+			"d_petek": 0.5 + w.tension * 0.2 if w.pipes else 0.0, "d_kapi": 0.32 + w.tension * 0.25, "d_mazgal": 0.8 + w.tension * 0.3, "d_gerilim": 0.05 + 0.5 * pow(w.gerilim, 1.4)}
 		tasi(donguler.d_petek.b, Vector3(-3.2, 3.95, -2.8) if O.oyuncu.pos.y > 2.5 else Vector3(-5.65, 0.5, -4.1))
 		for a in donguler:
 			var q = donguler[a]; q.hedef = sev[a] * q.sev
-			var kad: int = bogukluk(q.b.pos) if q.b.pos != null else ((0 if dis else 3) if a == "d_ruzgar" else 4)
+			var kad: int = bogukluk(q.b.pos) if q.b.pos != null else ((0 if dis else 3) if a == "d_ruzgar" else 2 if a == "d_gerilim" else 4)
 			var yol := "Ortam%d" % kad
 			if q.b.ses.bus != yol: q.b.ses.bus = yol
 	for a in donguler: donguler[a].b.sizma = lerpf(donguler[a].b.sizma, donguler[a].hedef, 1.0 - exp(-2.0 * dt))
@@ -229,8 +230,8 @@ func _yakin(on: String, d: float, l: Array) -> String: # hazır sürelerden en y
 	return "%s_%d" % [on, roundi(en * 100)]
 
 # ---- Oyun sesleri ----
-func step(tur: String) -> void:
-	var tas := tur == "tas"; cal("adim_" + tur, {"gain": 0.34 if tas else 0.33, "gj": 0.06, "wet": 0.75 if tas else 0.3})
+func step(tur: String, guc := 1.0) -> void:
+	var tas := tur == "tas"; cal("adim_" + tur, {"gain": (0.34 if tas else 0.33) * guc, "gj": 0.06, "wet": 0.75 if tas else 0.3})
 	if not tas and randf() < 0.08: creak(null, 0.09, 0.4)
 func click(p, g := 0.5, hz := 2400.0) -> void:
 	if hz >= 2700: cal("tik_metal", {"pos": p, "gain": g, "wet": 0.35})
@@ -252,6 +253,20 @@ func knocks(p, n: int, d := 0.0) -> void:
 	for i in n: cal("boru_vurus", {"pos": p, "ref": 3.0, "gain": 0.85, "delay": d + i * 0.62, "prio": 3, "wet": 0.6, "jit": 0.015})
 func murmur(sn: float) -> void: _alt("anlaşılmaz konuşma"); cal(_yakin("mirilti", sn, [2.2, 2.6, 3.0, 3.6, 4.0]), {"gain": 0.42, "wet": 0.12, "prio": 3, "jit": 0.02})
 func paper() -> void: cal("kagit", {"gain": 0.38, "wet": 0.2})
+
+# ---- Gerici sesler (tools/sfx/gerilim.py üretir) ----
+func kalp(g: float) -> void: cal("kalp", {"gain": g, "wet": 0.05, "prio": 1, "jit": 0.02})
+func fisilti(p) -> void: _alt("fısıltı", p); cal("fisilti", {"pos": p, "ref": 1.2, "gain": 0.26, "wet": 0.35, "prio": 2, "jit": 0.05})
+func tirnak(p) -> void: _alt("duvarda tırnak sesi", p); cal("tirnak", {"pos": p, "ref": 1.4, "gain": 0.5, "wet": 0.4, "prio": 2, "jit": 0.08})
+func surukleme(p) -> void: _alt("sürüklenen bir şey", p); cal("surukleme", {"pos": p, "ref": 2.4, "gain": 0.62, "wet": 0.6, "prio": 2, "jit": 0.06})
+func inilti(p) -> void: _alt("metal iniltisi", p); cal("inilti", {"pos": p, "ref": 3.0, "gain": 0.42, "wet": 0.9, "prio": 2, "jit": 0.08})
+func yayli(g: float) -> void: cal("yayli", {"gain": g, "wet": 0.7, "prio": 2, "jit": 0.04})
+func kutu(p) -> void: _alt("uzakta müzik kutusu", p); cal("kutu", {"pos": p, "ref": 2.0, "gain": 0.3, "wet": 0.9, "prio": 2, "jit": 0.01})
+func hirilti(p) -> void: _alt("arkada hırıltı", p); cal("hirilti", {"bus": "scare", "pos": p, "ref": 2.4, "gain": 0.6, "wet": 0.5, "prio": 4, "jit": 0.06})
+func surunme(p) -> void: _alt("yerde sürünme", p); cal("surunme", {"bus": "scare", "pos": p, "ref": 2.4, "gain": 0.8, "wet": 0.5, "prio": 3, "jit": 0.08})
+func kosma(a: Vector3, b: Vector3) -> void: # tavanda bir uçtan öbür uca
+	_alt("üst katta koşan ayaklar", a); var s = cal("kosma", {"pos": a, "ref": 2.4, "gain": 0.75, "wet": 0.5, "prio": 2, "jit": 0.08})
+	if s: s.hedef = b
 
 # ---- Beş korku ve kurulumları ----
 func boom(p, g: float) -> void:

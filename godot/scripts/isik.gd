@@ -69,6 +69,7 @@ func otomat(dt: float) -> void:
 			if O.in_stair(): Ses.relay(o.pos)
 		if o.left < Cfg.OTOMAT_UYARI: k = 0.72 + 0.12 * sin(O.time * 9.0)
 		if o.left <= 0.0: k = 0.0; Ses.ot(o.pos, false)
+	k *= O.hava.lamba
 	if O.flicker > 0.0: O.flicker -= dt; k *= 0.55
 	# iki gölgeli lamba, oyuncuya en yakın iki katı aydınlatır
 	var kat: Array = O.KATLAR.duplicate(); var ey: float = O.oyuncu.eye_y
@@ -89,7 +90,7 @@ func guncelle(dt: float) -> void:
 	if v > 0.0:
 		var N := Cfg.FENER_YAKIN; var ist: float = maxf(N.min, minf(1.0, pow(O.dunya.ray_distance(cp, y.fwd, 4.0) / N.full, N.pow))); _yakin += (ist - _yakin) * O.k(9, dt); v *= _yakin
 	l.fill.position = cp; sid("fill", 0.0 if O.state == "menu" else 0.15 if O.blink != null and not O.blink.k else Cfg.DOLGU_FENER if v > 0 else Cfg.DOLGU)
-	sid("flash", v); _nisan = _nisan.lerp(y.fwd, O.k(16, dt)); var yan := Vector3(cos(y.yaw), 0, -sin(y.yaw)); var sal: float = Ayar.d.torchSway * (0.008 + 0.05 * y.bob); var ph := y.walked / Cfg.ADIM * PI
+	sid("flash", v); _nisan = _nisan.lerp(y.fwd, O.k(16, dt)); var yan := Vector3(cos(y.yaw), 0, -sin(y.yaw)); var sal: float = Ayar.d.torchSway * (0.008 + 0.05 * y.bob); var ph := y.walked / y.adim * PI
 	_nisan += yan * (sin(O.time * 1.7) * sal * 0.3 + cos(ph) * sal * 0.12); _nisan.y += sin(O.time * 2.3) * sal * 0.12 + sin(ph * 2.0) * sal * 0.08
 	var fp := cp + yan * 0.13; fp.y -= 0.14; nisan("flash", fp, cp + _nisan * 6.0)
 	var cak := -1.0
@@ -97,14 +98,14 @@ func guncelle(dt: float) -> void:
 		var q: Dictionary = O.strobe; q.t += dt; var per: float = q.on + q.off
 		if int(q.t / per) >= q.n: O.strobe = null
 		else: cak = 1.9 * Ayar.flas() if fmod(q.t, per) < q.on else 0.0
-	var Z: String = O.zone; var s := cak if cak >= 0.0 and Z != "daire6" else 1.0 if O.home_power() and not O.f("lampOff") else 0.0
+	var Z: String = O.zone; var s: float = cak if cak >= 0.0 and Z != "daire6" else O.hava.lamba if O.home_power() and not O.f("lampOff") else 0.0
 	sid("salon", Cfg.SALON_ISIK * s if Z == "salon" or _a("salon") else 0.0); m_salon.emission_energy_multiplier = s * 2.6
 	var bz := Z if AMPUL.has(Z) else "mutfak" if Z == "balkon" or (Z == "koridor" and y.pos.z < -4) else "arka" if Z == "koridor" else "daire5" if Z == "merdiven" and y.pos.y > 2.5 and _a("d5") else _bolge
 	if bz != _bolge:
 		var kir: bool = bz == "karanlik"; l.room.light_color = Color("ff2410") if kir else Color("ffc27a"); m_oda.emission = Color("ff2008") if kir else Color("ffc77a"); m_oda.albedo_color = Color("8a1a10") if kir else Color("c8b48a")
 		_bolge = bz; l.room.position = AMPUL[bz]; O.dunya.n("bulb").position = AMPUL[bz]
 	var ac: bool = O.powered() if bz in ["sayac", "tank"] else false if bz == "daire6" else (O.f("tersOk") and O.powered() and not O.photo_busy) if bz in ["daire5", "karanlik"] else O.home_power()
-	var r := cak if cak >= 0.0 and Z == "daire6" else 0.8 if ac else 0.0; sid("room", Cfg.SALON_ISIK * r if _oda_gorunur(bz) else 0.0); m_oda.emission_energy_multiplier = r * 2.6
+	var r: float = cak if cak >= 0.0 and Z == "daire6" else 0.8 * O.hava.lamba if ac else 0.0; sid("room", Cfg.SALON_ISIK * r if _oda_gorunur(bz) else 0.0); m_oda.emission_energy_multiplier = r * 2.6
 	var fl: bool = O.peep_flash > 0.0
 	if fl: O.peep_flash -= dt
 	sid("peep", Cfg.DELIK * Ayar.flas() if fl else 0.0); O.dunya.mal("halo").albedo_color.a = Ayar.flas() if fl else 0.0; O.dunya.n("halo").visible = fl

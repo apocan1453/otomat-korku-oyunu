@@ -9,8 +9,9 @@ var _kucult := 1.0
 
 func _ready() -> void:
 	O.oyun = self; O.state = "menu"; O.modal = null; O.time = 0.0; O.zone = "koridor"
-	O.dunya = _ekle(Dunya.new()); O.oyuncu = _ekle(Oyuncu.new()); O.isik = _ekle(Isik.new()); O.etki = _ekle(Etkilesim.new()); O.korku = _ekle(Korku.new()); O.olay = _ekle(Olaylar.new()); O.foto = _ekle(Foto.new()); O.ui = $Arayuz; O.toz = $Toz
+	O.dunya = _ekle(Dunya.new()); O.oyuncu = _ekle(Oyuncu.new()); O.isik = _ekle(Isik.new()); O.etki = _ekle(Etkilesim.new()); O.korku = _ekle(Korku.new()); O.olay = _ekle(Olaylar.new()); O.foto = _ekle(Foto.new()); O.pusu = _ekle(Pusu.new()); O.hava = _ekle(Hava.new()); O.siluet = _ekle(Siluet.new()); O.canavar = _ekle(Canavar.new()); O.hava.ortam = $Ortam.environment; O.ui = $Arayuz; O.toz = $Toz
 	O.oyuncu.kamera = $Kamera; O.isik.kamera = $Kamera; O.dunya.kur($Bina); O.isik.kur($Isiklar); O.korku.kur(); O.etki.kur()
+	get_window().min_size = Vector2i(960, 600) # daha küçük pencerede küçük yazılar okunmuyor
 	O.oyuncu.fov_simdi = Ayar.d.fov; Ayar.degisti.connect(_ayar); _ayar("")
 
 func _ekle(n: Node) -> Node: add_child(n); return n
@@ -86,7 +87,7 @@ func _oyna(dt: float) -> void:
 	if O.modal == null: _hayatta(dt); O.olay.final_inis()
 	O.etki.basinc(dt); O.dunya.bozulmalar()
 	if O.S.stage == 5 and O.zone == "arka" and not O.f("sawBack"): O.set_flag("sawBack")
-	O.etki.banyo(); O.olay.guncelle(dt)
+	O.etki.banyo(); O.olay.guncelle(dt); O.pusu.guncelle(dt); O.hava.guncelle(dt); O.siluet.guncelle(dt); O.canavar.guncelle(dt)
 	if O.S.stage == 4 and O.zone == "daire5" and not O.f("d5in"): O.set_flag("d5in")
 	if O.S.stage == 4 and O.S.bath >= 3 and not O.f("banyo") and not O.photo_busy: O.set_flag("banyo")
 	if O.f("tersOk") and not O.foto.hazir and O.S.stage >= 4: O.foto.duvar_fotolari()
@@ -96,7 +97,7 @@ func _oyna(dt: float) -> void:
 	if O.f("cut") and not O.f("peeped") and O.zone != "koridor":
 		O.knock -= dt
 		if O.knock <= 0.0: O.knock = 9.0; Ses.thud(O.YER.door, 0.9); O.later(0.45, func(): Ses.thud(O.YER.door, 0.9))
-	O.etki.guncelle(); Ses.update_ambience(dt, {"tension": maxf(O.tension, O.dread), "stair": O.echoing(), "clock": O.YER.clock, "zone": O.zone, "pipes": O.S.vclosed < 4, "power": O.powered()})
+	O.etki.guncelle(); Ses.update_ambience(dt, {"tension": maxf(O.tension, O.dread), "stair": O.echoing(), "clock": O.YER.clock, "zone": O.zone, "pipes": O.S.vclosed < 4, "power": O.powered(), "gerilim": O.hava.gerilim})
 	if not isik_kilit: O.isik.otomat(dt)
 
 func _hayatta(dt: float) -> void: # pil ve karanlık
@@ -125,7 +126,7 @@ func _uyarla(dt: float) -> void: # kare hızı uzun süre düşük kalırsa çö
 # ---- Akış ----
 func basla(kayit) -> void:
 	O.S = kayit if kayit != null else O.yeni(randi() % 1000000000); O.P = O.bulmaca(O.S.seed); O.dunya.build_run(); O.dunya.apply_world(); Ses.start_ambience(); Ses.ambience(1.0, 0.1); Ses.unhush()
-	O.state = "play"; O.otomat.left = 0.0; O.time = 0.0; O.session = 0.0; O.run_time = O.S.runTime; O.clock_target = O.S.clock; O.clock_shift = O.S.clock; O._son_adim = O.adim().id
+	O.state = "play"; O.otomat.left = 0.0; O.time = 0.0; O.pusu.kur(); O.hava.kur(); O.siluet.kur(); O.canavar.kur(); O.session = 0.0; O.run_time = O.S.runTime; O.clock_target = O.S.clock; O.clock_shift = O.S.clock; O._son_adim = O.adim().id
 	var p = O.S.pos; var K: Dictionary = O.KONTROL[O.S.stage]
 	if kayit != null and p != null and not O.dunya.hits(p.x, p.y, p.z): O.oyuncu.place(Vector3(p.x, p.y, p.z), p.yaw)
 	else: O.oyuncu.place(K.p, K.yaw)
@@ -134,6 +135,8 @@ func basla(kayit) -> void:
 	if O.f("clockStopped"): Ses.ambience(0.25, 0.5); O.finale = O.olay.FINAL_Y.filter(func(y): return O.oyuncu.pos.y < y).size()
 	if O.f("signed") and not O.f("cut"): O.later(2, O.etki.elektrik_kes)
 	if O.f("cut") and not O.f("peeped") and O.S.sc.has("gozetleme@1"): O.S.f.peeped = 1 # patlama ile kilit arasında kapatılmış kayıt
+	for q in [["safeOpen", "son"], ["banyo", "foto"]]: # not açılmadan çıkılmışsa defterden eksik kalmasın
+		if (O.f(q[0]) or (q[1] == "foto" and O.S.bath >= 3)) and not O.has(q[1]): O.S.notes.append(q[1])
 	O.ui.oyuna_gec(); fare(true)
 	if kayit != null: O.ui.toast("Kayıttan devam"); O.ui.show_card(O.S.stage); O.progress()
 	else: O.ui.show_card(1); O.say("Daire 4'tesin, kapı arkandan kilitlendi. F: fener. Tab: ne yapacağını gösterir.", 6); O.kaydet(true)

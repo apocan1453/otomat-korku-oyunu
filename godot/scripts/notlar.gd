@@ -1,6 +1,6 @@
 class_name Notlar
 extends RefCounted
-## Notlar ve kayıtlar. LISTE: başlık, kaynak, etkileşim yeri. metin: notun kendisi, kisa: alttaki "Kısaca" satırı.
+## Notlar ve kayıtlar. LISTE: başlık, kaynak, etkileşim yeri. metin: notun kendisi.
 
 const LISTE := {
 	"talimat": {"t": "Yöneticinin talimatı", "k": "Yönetici Nermin, 17 Aralık 1978", "at": Vector3(-3.55, 0.785, -3.72)},
@@ -81,39 +81,4 @@ static func metin(id: String) -> String:
 		"arka": return "Ben de buraya bir evrak bırakmaya gelmiştim.\n\nTutanağı mühürlediğim an dairenin yeni sahibi ben oldum. Bina sahibini bırakmıyor.\n\nÇıkış yolu şu kasada yazılı. Ben şifreyi bulamadım. Sen bulursan bekleme, çık."
 		"kayit2": return "\"Daire 4'ün arka odasını açtım. İçerideki kasanın şifresi dört rakam:\"\n\n1. " + O.FIS[P.safe[0]] + " fişinin mühür numarası\n2. " + O.FIS[P.safe[1]] + " fişinin mühür numarası\n3. " + O.FIS[P.safe[2]] + " fişinin mühür numarası\n4. Duran sayacın daire numarası\n\nTelefondaki ses senin kendi sesindi."
 		"son": return "Tutanağı mühürleyince Daire 4'ün sahibi oldun. Çıkmak için bunu geri alman gerekiyor. Yani geldiğinden beri yaptıklarını tersten yap:\n\n1. Üç fişi aldığın yerlere geri koy. En son aldığını ilk bırak.\n2. Bodrumdaki panonun kolunu yukarı kaldır.\n3. Bu anahtarla en üst kattaki merdiven ışığı saatini durdur.\n4. Aşağı in. Sokak kapısının şifresi, tutanak numarasının tersi.\n\nİnerken sesler duyacaksın. Korkma, hiçbiri sana dokunamaz."
-	return ""
-
-static func kisa(id: String) -> String:
-	var P: Dictionary = O.P
-	match id:
-		"talimat": return "Üç fişi bul: elektrik (koridordaki sigorta kutusu), su (mutfak), havagazı (balkon). Şifreler genelde tersten giriliyor."
-		"sigorta": return "Koridorun ucundaki şalterleri bu sıranın tersiyle aç. Elektrik fişi kutunun içinde."
-		"dolap": return "Su saatinin son üç rakamına bak, dolaba tersten yaz."
-		"balkon": return "Salondaki koltuğun üstünde asılı resmin arkasına bak, anahtarla balkonu aç."
-		"cekmece": return "Takvimdeki gün ve ayı yan yana yaz (GGAA), sonra tersten gir."
-		"fisE": return "Mühür numarası " + str(P.fis[0]) + ". İleride lazım olacak."
-		"fisS": return "Mühür numarası " + str(P.fis[1]) + ". İleride lazım olacak."
-		"fisG": return "Mühür numarası " + str(P.fis[2]) + ". İleride lazım olacak."
-		"tutanak": return "Tutanak numarası " + O.birlestir(P.tutanak) + ". Oyunun sonunda çıkış kapısı için lazım."
-		"tebligat3": return "Kapının önündeki altı sayaçtan hangisi durmuş, bak. Yarım kat yukarıda, sokak kapısının yanında o numaralı posta kutusunu aç."
-		"komsu3": return "Komşular senin ayak seslerini sen gelmeden bir gün önce duymuş. Zaman gerçekten geriye akıyor."
-		"bakim1": return "Dört sigortayı topla: mutfak, bu sandık, sayaç odası, bodrumdaki ızgara."
-		"bakim2": return "Yuvaya bakıp E'ye basınca sigorta değişir. Renkleri listeye göre tak, sağdaki kolu indir."
-		"bakim3": return "Merdiven ışığı sönünce, şalterleri üstündeki sayıya göre büyükten küçüğe aç."
-		"borc": return "Bir görev değil. Binada olayların tersine işlediğini gösteriyor."
-		"kayit1": return "Sokak kapısının karşısındaki demir kapıya bu üç sayıyı tersten gir."
-		"tebligat5": return "Çatı şifresinin sonu " + str(P.roof[2]) + str(P.roof[3]) + ". Başı Daire 6'nın kapısında. Bu şifre düz giriliyor."
-		"tebligat6": return "Çatı şifresinin başı " + str(P.roof[0]) + str(P.roof[1]) + ". Çatıya çık, Daire 6'nın anahtarını al."
-		"tank": return "Önce Daire 6'dan vana kolunu al. Sonra burada üç ibreyi kırmızı çizgiye getir."
-		"petek": return "Üç yerde boruyu dinle, vuruşları say. Çıkan üç rakamı sırayla dolaba gir."
-		"hat": return "Vanaları şu sırayla kapat: " + O.birlestir(O.tersi(P.order), ", ") + ". Süreye dikkat et."
-		"bos": return "Bir görev değil. Kiracılar zaman geriye aktığı için kaçmış."
-		"ters": return "Odadaki altı eşyaya bak, düz duranların hepsini E ile baş aşağı çevir."
-		"gunluk": return "Bir görev değil. Binaya kapanıp kaldığını ve zamanın geriye aktığını anlatıyor."
-		"negatif": return "Duvardaki üç fotoğraf binanın üç yerini gösteriyor. O yerlere git, yerdeki filmleri topla."
-		"banyo": return "Sabitleyici " + str(P.bath[2]) + ", durdurucu " + str(P.bath[1]) + ", geliştirici " + str(P.bath[0]) + " tık. Bu sırayla."
-		"foto": return "Sen bu binaya henüz gelmemişsin. Daire 5'in salonunda çalan telefonu aç."
-		"arka": return "Tutanağı mühürlediğin için bina seni bırakmıyor. Çıkış yolu bu odadaki kasada."
-		"kayit2": return "Fişler bu defterde, numaralarına bak. Duran sayaç, anahtarı aldığın posta kutusunun numarası. Bu şifre düz giriliyor."
-		"son": return "Sıra: fişleri geri koy, bodrumdaki kolu kaldır, en üst kattaki saati durdur, sokak kapısından çık."
 	return ""

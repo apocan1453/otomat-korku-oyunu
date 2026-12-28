@@ -6,7 +6,7 @@ const VARSAYILAN := {
 	"master": 1.0, "ambience": 1.0, "scarePeak": 1.0, "soundMode": "kulaklik", "silence": true,
 	"quality": "orta", "resolution": 1.0, "shadows": "auto", "bloom": true, "sharpness": "auto", "fpsLimit": 0,
 	"sensitivity": 1.0, "invertY": false, "fov": 75.0, "scareZoom": true, "shake": 1.0, "torchSway": 0.5,
-	"flashReduce": 0.0, "captions": false, "claustro": 0.5, "fullscreen": false,
+	"flashReduce": 0.0, "captions": false, "claustro": 0.5, "fullscreen": false, "canavar": true,
 }
 const SINIR := {
 	"master": [0.0, 1.0], "ambience": [0.0, 1.0], "scarePeak": [0.1, 1.0], "resolution": [0.5, 1.0], "sensitivity": [0.2, 3.0], "fov": [65.0, 90.0],
@@ -25,6 +25,7 @@ const KADEME := {
 }
 
 const HIZ := 2.15
+const KOSMA := 1.4 ## Shift basılıyken hız çarpanı
 const IVME := 9.0
 const YARICAP := 0.26
 const GOZ := 1.62
@@ -34,12 +35,13 @@ const FARE := 0.0021
 const FARE_TAVAN := 180.0
 const SALLANMA := 0.022
 const ADIM := 0.74
+const KOSU_ADIM := 0.98
 const ERISIM := 1.75
 
-const FENER := 34.0
+const FENER := 38.0
 const FENER_YAKIN := {"full": 2.3, "min": 0.26, "pow": 1.2} ## yakın yüzeyde fener kısılır
-const DOLGU := 0.95
-const DOLGU_FENER := 1.05
+const DOLGU := 0.3 ## fenersizken çevrede kalan soluk ışık
+const DOLGU_FENER := 0.35
 const OTOMAT_ISIK := 9.0
 const SALON_ISIK := 9.0
 const SOKAK := 1100.0
@@ -69,6 +71,15 @@ const OLAY := {
 	"sayac": {"label": "Çıldıran sayaç", "min": 2, "max": 4, "cooldown": 340.0, "loud": true, "radius": 2.6, "spin": 4.0},
 	"sahteCikis": {"label": "Sahte çıkış", "min": 5, "max": 5, "cooldown": 0.0, "once": true, "patience": 26.0},
 }
+
+## Pusu: korkunun oyuncu dalmışken ve beklemezken gelmesi. Süreler saniye; [en az, en çok] aralıkları her seferinde yeniden çekilir.
+const PUSU := {"pencere": 8.0, "bakis": 7.0, "dagilma": 4.0, "esik": [0.45, 1.05], "ilk": [40.0, 90.0], "bekleme": [35.0, 110.0], "ara": 16.0, "enAz": 90.0, "ortalama": 150.0, "artci": 0.25}
+## Silüetler: ilk görünme ve iki görünme arası (sn).
+const SILUET := {"ilk": [55.0, 110.0], "bekleme": [50.0, 140.0]}
+## Takip eden yaratık: aşama başından ilk olası an (sn), takip süresi (sn), hız (oyuncu yürürken 2.15, koşarken 3.0 m/sn).
+const TAKIP := {"ilk": [50.0, 170.0], "sure": [8.0, 13.0], "hiz": 2.3}
+## Ana korkuların beklemesi ve süresi her seferinde bu aralıkla çarpılır, ezberlenemez.
+const OYNAMA := [0.55, 1.5]
 
 const IPUCU := 3
 const OTOMAT_SURE := [0.0, 25.0, 24.0, 20.0, 18.0, 16.0]

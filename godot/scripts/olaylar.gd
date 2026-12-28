@@ -17,7 +17,7 @@ var _duvar_kapandi := false
 var _duvar_onceki := 0.0
 var _saft_vurdu := [false, false]
 
-func busy() -> bool: return sahte != null or O.blink != null or isler.any(func(j): return j.loud)
+func busy() -> bool: return O.canavar.acik or sahte != null or O.blink != null or isler.any(func(j): return j.loud)
 func hazir(id: String) -> bool:
 	var c: Dictionary = Cfg.OLAY[id]; return O.S.stage >= c.min and O.S.stage <= c.max and not (c.get("once", false) and O.S.hz.has(id)) and O.time - by.get(id, -9999.0) > c.cooldown
 func sakin() -> bool:
