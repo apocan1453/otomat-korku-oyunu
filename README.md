@@ -8,7 +8,7 @@
 
 ## Oynamak
 
-- **En kolayı (Windows):** [Otomat.exe dosyasını indir](https://github.com/apocan1453/otomat-korku-oyunu/releases/latest/download/Otomat.exe) ve çift tıkla. Dosya imzasız olduğu için Windows uyarı gösterebilir: "Ek bilgi" → "Yine de çalıştır".
+- **En kolayı (Windows):** [Son sürümün sayfasını aç](https://github.com/apocan1453/otomat-korku-oyunu/releases/latest), "Assets" altından `Otomat.exe` dosyasını indir ve çift tıkla. Dosya imzasız olduğu için Windows uyarı gösterebilir: "Ek bilgi" → "Yine de çalıştır".
 - **Tarayıcıda:** `istanbul_apartmani_korku.html` dosyasını Chrome veya Edge ile aç.
 - **Pencerede:** Python 3.9 veya üstüyle:
 
